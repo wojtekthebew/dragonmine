@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DragonMine</title>
+<style>
+:root{
+  --bg:#101713;--bg2:#16211b;--card:rgba(20,30,24,0.92);--ink:#0b110e;
+  --gold:#d4af6a;--gold2:#e2c685;--jade:#6fa882;--jade-dim:rgba(111,168,130,0.2);
+  --seal:#8c2d25;--text:#f7f2e7;--muted:#9fb0a5;--border:rgba(212,175,106,0.38);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:84px}
+.banner{position:relative;overflow:hidden;padding:18px 16px 16px;border-bottom:1px solid var(--border);background:#121915}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.34;pointer-events:none}
+.banner-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,23,19,0.55) 0%,rgba(16,23,19,0.94) 100%);pointer-events:none}
+.banner-in{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#8c2d25,#631d17);border:1.5px solid rgba(226,198,133,0.7);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-family:serif;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,0.4)}
+h1{font-family:Georgia,serif;font-size:20px;font-weight:700;color:var(--text);line-height:1.1}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.stat-pill{background:rgba(11,17,14,0.85);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.wrap{padding:14px;max-width:620px;margin:0 auto}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,0,0,0.35)}
+.lbl{font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--gold2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.lbl span{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+.img-drop{border:1.5px dashed rgba(212,175,106,0.55);border-radius:14px;background:var(--ink);padding:16px;text-align:center;cursor:pointer;position:relative}
+.img-drop img{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:0 auto 8px}
+.img-placeholder{color:var(--muted);font-size:13px;padding:14px 4px}
+.img-placeholder b{color:var(--gold2);display:block;font-size:14px;margin-bottom:4px}
+input[type=text],input[type=number],input[type=time],textarea,select{
+  width:100%;background:var(--ink);border:1px solid rgba(143,184,154,0.3);border-radius:12px;color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit;outline:none
+}
+textarea{resize:vertical;min-height:62px;line-height:1.45}
+input:focus,textarea:focus{border-color:var(--gold)}
+.sent-block{background:rgba(11,17,14,0.65);border:1px solid rgba(143,184,154,0.25);border-radius:14px;padding:12px;margin-bottom:10px}
+.sent-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--jade);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:#18241d;border:1px solid rgba(143,184,154,0.35);color:var(--text);padding:6px 10px;border-radius:10px;font-size:17px;font-weight:600;cursor:pointer;user-select:none;transition:0.12s}
+.chip.clozed{background:linear-gradient(135deg,#d4af6a,#b98d46);color:#141b17;border-color:#f7f2e7;font-weight:800;position:relative}
+.chip.clozed.g2{background:linear-gradient(135deg,#6fcf97,#3b9b68);color:#0d1a13}
+.chip.clozed.g3{background:linear-gradient(135deg,#56ccf2,#2f80ed);color:#0b1520}
+.chip.clozed.g4{background:linear-gradient(135deg,#f28b82,#d94848);color:#1e0d0d}
+.gbadge{font-size:10px;font-weight:900;margin-left:3px;opacity:0.9}
+.blank-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px}
+.blank-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bpill{border:1px solid rgba(143,184,154,0.35);background:#141f18;color:var(--muted);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.bpill.act-1{background:#d4af6a;color:#141b17;border-color:#f7f2e7}
+.bpill.act-2{background:#6fcf97;color:#0d1a13;border-color:#e6fff0}
+.bpill.act-3{background:#56ccf2;color:#0b1520;border-color:#e6f7ff}
+.bpill.act-4{background:#f28b82;color:#1e0d0d;border-color:#ffeaea}
+.chip.punct{opacity:0.55;cursor:default;font-size:15px;padding:6px 7px}
+.py-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.py-row input{font-size:13px;padding:8px 10px;color:var(--gold2)}
+.btn{border:none;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-gold{background:linear-gradient(135deg,#d4af6a,#b98d46);color:#141b17;width:100%}
+.btn-ghost{background:rgba(20,29,24,0.95);color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn-danger{background:rgba(140,45,37,0.28);color:#fca5a5;border:1px solid rgba(248,113,113,0.35)}
+.row-gap{display:flex;gap:8px;margin-top:8px}
+.t1{color:#f87171}.t2{color:#fbbf24}.t3{color:#34d399}.t4{color:#60a5fa}.py-cloze{font-weight:900;text-decoration:underline;background:rgba(212,175,106,0.2);border-radius:4px;padding:0 3px}.t0{color:#cbd5e1}
+.review-box{text-align:center}
+.review-sentence{font-size:24px;font-weight:700;line-height:1.45;margin:10px 0 14px;letter-spacing:1px}
+.blank{color:var(--gold2);border-bottom:2px solid var(--gold);padding:0 6px}
+.review-img{max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--border);margin:0 auto 12px;display:block}
+.reveal-box{border-top:1px solid rgba(212,175,106,0.25);padding-top:12px;margin-top:10px}
+.py-big{font-size:18px;font-weight:600;margin-bottom:6px}
+.meaning-big{font-size:16px;color:#d6ded8;margin-bottom:6px}
+.hmm-big{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:10px}
+.deck-item{display:flex;gap:10px;align-items:center;background:var(--ink);border:1px solid rgba(143,184,154,0.22);border-radius:12px;padding:10px;margin-bottom:8px}
+.deck-thumb{width:54px;height:54px;border-radius:8px;object-fit:cover;background:#1a261f;flex-shrink:0}
+.deck-meta{flex:1;min-width:0}
+.deck-hanzi{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,18,15,0.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;z-index:50}
+.nav button{flex:1;background:none;border:none;color:var(--muted);padding:11px 6px 13px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button.active{color:var(--gold2)}
+.nav-ico{font-size:18px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1c2b22;border:1px solid var(--gold);color:var(--text);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px}
+.shot-open{overflow:hidden}
+#shotDialog[hidden],#shotDialog [hidden]{display:none!important}
+#shotDialog{position:fixed;inset:0;z-index:90;background:#101713;overflow:auto;padding:12px 14px 20px}
+.shot-frame{max-width:620px;margin:auto}.shot-head,.shot-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px}
+.shot-head h2{font:24px Georgia,serif}.shot-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+#shotDialog button,#editShot{min-height:44px}.shot-tools button{padding:5px}
+.shot-tools button[aria-pressed=true]{background:#d4af6a;color:#141b17}.shot-frame button:disabled{opacity:.45}
+.shot-stage{background:#0b110e;text-align:center;line-height:0}
+#shotCanvas{display:inline-block;max-width:100%;max-height:56vh;touch-action:none;vertical-align:middle;user-select:none}
+.shot-note{margin-top:10px;padding:10px;border-radius:12px;background:rgba(212,175,106,.08);border:1px dashed rgba(212,175,106,.45)}
+.shot-note-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--gold2)}
+.shot-note-acts{display:flex;gap:6px}
+#shotDialog .shot-note-acts button{min-height:34px;padding:4px 10px}
+#shotNote{width:100%;background:rgba(11,17,14,.85);color:var(--text);border:1px solid rgba(212,175,106,.28);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.4;resize:vertical}
+#shotHint,.shot-brush{color:var(--muted);font-size:13px;margin:8px 0}.shot-brush{display:flex;align-items:center;gap:8px}.shot-brush input{accent-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header class="banner">
+  <img src="dragon_bg.jpg" alt="">
+  <div class="banner-scrim"></div>
+  <div class="banner-in">
+    <div class="brand">
+      <div class="seal">字</div>
+      <div>
+        <h1>DragonMine</h1>
+        <div class="sub">Simplified Chinese Scene Miner</div>
+      </div>
+    </div>
+    <div class="stat-pill" id="statPill">🐉 0d • 0/5</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: MINE -->
+  <section id="tab-mine" class="panel active">
+    <div class="card">
+      <div class="lbl">1. Game Screenshot <span id="imgInfo">Auto-compressed</span></div>
+      <div class="img-drop" onclick="document.getElementById('imgInput').click()">
+        <img id="imgPreview" style="display:none">
+        <div id="imgEmpty" class="img-placeholder">
+          <b>Tap to attach screenshot</b>
+          Or share an image directly from Gallery / Gaming vid
+        </div>
+      </div>
+      <input id="imgInput" type="file" accept="image/*" style="display:none" onchange="handleImagePick(event)">
+      <div class="row-gap" id="imgClearRow" style="display:none">
+        <button class="btn btn-ghost btn-sm" id="editShot">Edit screenshot</button> <button class="btn btn-ghost btn-sm" id="ocrShotBtn" onclick="runMineOcr()">🔍 OCR</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearImage()">Remove Image</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">2. Scene Sentences <span>Tap word chips to cloze</span></div>
+      <div id="sentencesList"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addSentenceSlot()" style="width:100%">+ Add another line from this scene</button>
+    </div>
+
+    <div class="card">
+      <div class="lbl">3. Meaning &amp; Memory Cue</div>
+      <input id="meaningInput" type="text" placeholder="Meaning / context (e.g. Don't rush yet!)" style="margin-bottom:10px">
+      <input id="hmmInput" type="text" placeholder="Optional HMM cue (Actor / Prop / Set)">
+    </div>
+
+    <button class="btn btn-gold" onclick="saveSceneCard()">Save Scene Card</button>
+  </section>
+
+  <!-- TAB 2: CARDS -->
+  <section id="tab-review" class="panel">
+    <div class="card" style="padding:10px 12px">
+      <input id="cardsSearch" type="text" placeholder="Search hanzi, meaning, or HMM..." oninput="renderReview()" style="margin-bottom:8px">
+      <div class="row-gap" style="margin-top:0">
+        <button class="btn btn-ghost btn-sm" id="flt-all" onclick="setCardsFilter('all')" style="flex:1">All</button>
+        <button class="btn btn-gold btn-sm" id="flt-new" onclick="setCardsFilter('new')" style="flex:1">New</button>
+        <button class="btn btn-ghost btn-sm" id="flt-exp" onclick="setCardsFilter('exported')" style="flex:1">Exported</button>
+      </div>
+    </div>
+    <div id="reviewCardBox"></div>
+  </section>
+
+  <!-- TAB 3: EXPORT & SETTINGS -->
+  <section id="tab-export" class="panel">
+    <div class="card">
+      <div class="lbl">Export to AnkiDroid (.apkg) <span id="queueCountLbl">0 cards</span></div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Deck Name</div>
+        <input id="deckNameInput" type="text" value="DragonMine Chinese">
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Card Mode</div>
+        <select id="exportModeSelect">
+          <option value="separate">Separate Cloze Cards (Recommended — own SRS per blank)</option>
+          <option value="dynamic">Dynamic Rotating Card (1 card rotates lines randomly)</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <span>Export only new (unexported) cards</span>
+        <input id="exportNewOnlyToggle" type="checkbox" checked style="width:20px;height:20px">
+      </div>
+      <div class="toggle-row">
+        <span>Include other lines as story context</span>
+        <input id="storyContextToggle" type="checkbox" style="width:20px;height:20px">
+      </div>
+      <div class="toggle-row">
+        <span>Include AnkiDroid <code>{{tts zh_CN}}</code></span>
+        <input id="ttsToggle" type="checkbox" checked style="width:20px;height:20px">
+      </div>
+      <button class="btn btn-gold" onclick="exportToAnki()" style="margin-top:8px">Export .apkg to AnkiDroid</button>
+      <button class="btn btn-ghost btn-sm" onclick="markAllNew()" style="width:100%;margin-top:8px">Mark all cards as New</button>
+      <div class="row-gap" style="margin-top:8px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="exportBackupJson()">Backup JSON</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="document.getElementById('backupFileIn').click()">Restore JSON</button>
+        <button class="btn btn-danger btn-sm" style="flex:1" onclick="clearExportedCards()">Clear exported</button>
+      </div>
+      <input id="backupFileIn" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
+    </div>
+
+    <div class="card">
+      <div class="lbl">Daily Goal &amp; Widget Reminder</div>
+      <div class="row-gap" style="margin-bottom:10px">
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Daily Goal</div>
+          <input id="goalInput" type="number" min="1" max="50" value="5">
+        </div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Reminder (WIB)</div>
+          <input id="remTimeInput" type="time" value="20:00">
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span>Daily notification if goal unmet</span>
+        <input id="remToggle" type="checkbox" checked style="width:20px;height:20px">
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="saveSettings()" style="width:100%;margin-top:8px">Save Goal &amp; Reminder</button>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Mined Queue <span id="deckListCount"></span></div>
+      <div id="deckList"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button id="nav-mine" class="active" onclick="switchTab('mine')"><span class="nav-ico">⛏️</span>Mine</button>
+  <button id="nav-review" onclick="switchTab('review')"><span class="nav-ico">🃏</span>Cards</button>
+  <button id="nav-export" onclick="switchTab('export')"><span class="nav-ico">📦</span>Export</button>
+</nav>
+
+<section id="shotDialog" role="dialog" aria-modal="true" aria-labelledby="shotTitle" hidden>
+  <div class="shot-frame">
+    <div class="shot-head"><h2 id="shotTitle">Edit screenshot</h2><button id="shotCancel" class="btn btn-ghost">Cancel</button></div>
+    <div class="shot-tools"><button class="btn btn-ghost" data-tool="crop">Crop</button><button class="btn btn-ghost" data-tool="cover">Cover</button><button class="btn btn-ghost" data-tool="blur">Blur</button><button class="btn btn-ghost" data-tool="draw">Draw</button><button type="button" class="btn btn-ghost" id="shotCoverBtm" title="Cover bottom subtitle strip">Cover btm</button><button type="button" class="btn btn-ghost" id="shotBlurBtm" title="Blur bottom subtitle strip">Blur btm</button></div>
+    <div class="shot-stage"><canvas id="shotCanvas" aria-label="Screenshot editing area"></canvas></div>
+    <p id="shotHint"></p>
+    <label class="shot-brush">Brush size <input type="range" id="shotWidth" min="6" max="44" value="18"></label>
+    <div class="shot-foot"><button class="btn btn-ghost" id="shotUndo">Undo</button><button class="btn btn-ghost" id="shotCrop" hidden>Apply crop</button><button class="btn btn-gold" id="shotUse">Use image</button></div>
+    <div class="shot-note"><div class="shot-note-head"><span>Sticky note (temp)</span><div class="shot-note-acts"><button type="button" class="btn btn-gold btn-sm" id="shotNoteOcr">🔍 OCR</button><button type="button" class="btn btn-ghost btn-sm" id="shotNoteClear">Clear</button><button type="button" class="btn btn-ghost btn-sm" id="shotNoteSend">→ Add to lines</button></div></div><textarea id="shotNote" rows="3" placeholder="Paste Chinese text from Gemini selector here before covering/blurring..."></textarea></div>
+  </div>
+</section>
+<script src="pinyin_dict.js"></script>
+<script>
+const STORAGE_KEY = 'dragonmine_cards_v1';
+const STATS_KEY = 'dragonmine_stats_v1';
+const SETTINGS_KEY = 'dragonmine_settings_v1';
+
+let currentImageData = '';
+let currentBackImageData = '';
+let sentenceSlots = [];
+let cardsFilter = 'all';
+let editLineTarget = null;
+let editLineSlot = null;
+let editInfoCardIdx = -1;
+let cardBackShown = {};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.style.display = 'none', 2600);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function loadCards() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveCards(cards) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+function loadSettings() {
+  try {
+    return Object.assign({ dailyGoal: 5, remHour: 20, remMinute: 0, remEnabled: true, deckName: 'DragonMine Chinese' }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+  } catch (e) {
+    return { dailyGoal: 5, remHour: 20, remMinute: 0, remEnabled: true, deckName: 'DragonMine Chinese' };
+  }
+}
+function loadStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
+    const t = todayStr();
+    if (s.lastDate !== t) {
+      const yest = new Date(Date.now() - 86400000);
+      const ys = yest.getFullYear() + '-' + String(yest.getMonth() + 1).padStart(2, '0') + '-' + String(yest.getDate()).padStart(2, '0');
+      return { streak: s.lastDate === ys ? (s.streak || 0) : 0, todayCount: 0, lastDate: t };
+    }
+    return { streak: s.streak || 0, todayCount: s.todayCount || 0, lastDate: t };
+  } catch (e) {
+    return { streak: 0, todayCount: 0, lastDate: todayStr() };
+  }
+}
+
+function recordMinedToday() {
+  const s = loadStats();
+  if (s.todayCount === 0) s.streak = (s.streak || 0) + 1;
+  s.todayCount += 1;
+  s.lastDate = todayStr();
+  localStorage.setItem(STATS_KEY, JSON.stringify(s));
+}
+
+function isHanzi(ch) {
+  const c = ch.charCodeAt(0);
+  return c >= 0x4E00 && c <= 0x9FFF;
+}
+
+function isAlnum(ch) { return /[A-Za-z0-9]/.test(ch); }
+
+function segmentChinese(text) {
+  const chars = Array.from(text || '');
+  const phrases = window.PINYIN_PHRASES || {};
+  const single = window.PINYIN_CHARS || {};
+  const tokens = [];
+  let i = 0;
+  while (i < chars.length) {
+    const ch = chars[i];
+    if (!isHanzi(ch)) {
+      if (isAlnum(ch)) {
+        let j = i + 1;
+        while (j < chars.length && isAlnum(chars[j])) j++;
+        tokens.push({ text: chars.slice(i, j).join(''), py: '', isHz: false, isWord: true });
+        i = j;
+      } else {
+        tokens.push({ text: ch, py: '', isHz: false, isWord: false });
+        i += 1;
+      }
+      continue;
+    }
+    let matched = false;
+    for (let len = 4; len >= 2; len--) {
+      if (i + len <= chars.length) {
+        const sub = chars.slice(i, i + len).join('');
+        if (phrases[sub]) {
+          tokens.push({ text: sub, py: phrases[sub], isHz: true });
+          i += len;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) {
+      tokens.push({ text: ch, py: single[ch] || ch, isHz: true });
+      i += 1;
+    }
+  }
+  return tokens;
+}
+
+function segmentForSlot(text, charMode) {
+  if (!charMode) return segmentChinese(text);
+  return Array.from(text || '').map(ch => ({ text: ch, py: '', isHz: isHanzi(ch), isWord: isAlnum(ch) }));
+}
+
+function remapClozeGroupsOnModeToggle(slot, newCharMode) {
+  const oldToks = segmentForSlot(slot.text, !!slot.charMode);
+  const newToks = segmentForSlot(slot.text, !!newCharMode);
+  const charGroup = new Map();
+  let off = 0;
+  oldToks.forEach((t, ti) => {
+    const len = Array.from(t.text).length;
+    const g = (slot.clozeGroups && slot.clozeGroups[ti]) || 0;
+    if (g > 0) { for (let k = 0; k < len; k++) charGroup.set(off + k, g); }
+    off += len;
+  });
+  const nextGroups = {};
+  let noff = 0;
+  newToks.forEach((t, ti) => {
+    const len = Array.from(t.text).length;
+    if (t.isHz || t.isWord) {
+      for (let k = 0; k < len; k++) {
+        if (charGroup.has(noff + k)) { nextGroups[ti] = charGroup.get(noff + k); break; }
+      }
+    }
+    noff += len;
+  });
+  slot.charMode = !!newCharMode;
+  slot.clozeGroups = nextGroups;
+  slot.clozedIdx = [];
+}
+
+function ensureSlotGroups(slot) {
+  if (!slot.clozeGroups || typeof slot.clozeGroups !== 'object') {
+    slot.clozeGroups = {};
+    if (Array.isArray(slot.clozedIdx)) {
+      slot.clozedIdx.forEach(ti => { slot.clozeGroups[ti] = 1; });
+    }
+  }
+  if (!slot.activeGroup) slot.activeGroup = 1;
+  slot.charMode = !!slot.charMode;
+  return slot;
+}
+
+function autoPinyin(text) {
+  const toks = segmentChinese(text);
+  return toks.filter(t => t.isHz).map(t => t.py).join(' ');
+}
+
+function toneOf(syl) {
+  if (/[āēīōūǖ]/.test(syl)) return 1;
+  if (/[áéíóúǘ]/.test(syl)) return 2;
+  if (/[ǎěǐǒǔǚ]/.test(syl)) return 3;
+  if (/[àèìòùǜ]/.test(syl)) return 4;
+  return 0;
+}
+
+function colorPinyinHtml(py, clozedSylSet) {
+  return (py || '').split(/\s+/).filter(Boolean).map((w, idx) => {
+    const t = toneOf(w);
+    const cls = 't' + t + (clozedSylSet && clozedSylSet.has(idx) ? ' py-cloze' : '');
+    return '<span class="' + cls + '">' + escHtml(w) + '</span>';
+  }).join(' ');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function addSentenceSlot(initialText) {
+  if (sentenceSlots.length >= 4) { toast('Max 4 lines per scene'); return; }
+  sentenceSlots.push({ text: initialText || '', clozedIdx: [], clozeGroups: {}, activeGroup: 1, charMode: false, pinyin: initialText ? autoPinyin(initialText) : '', pinyinEdited: false, splitClozes: false, mergeAdjacent: true, hint: '', frontHint: false });
+  renderSentences();
+}
+
+function removeSentenceSlot(idx) {
+  if (sentenceSlots.length <= 1) return;
+  sentenceSlots.splice(idx, 1);
+  renderSentences();
+}
+
+function onSentenceInput(idx, val) {
+  const slot = ensureSlotGroups(sentenceSlots[idx]);
+  slot.text = val;
+  slot.clozedIdx = [];
+  slot.clozeGroups = {};
+  if (!slot.pinyinEdited) slot.pinyin = autoPinyin(val);
+  renderChipsAndPinyin(idx);
+}
+
+function setSlotActiveGroup(sIdx, g) {
+  const slot = ensureSlotGroups(sentenceSlots[sIdx]);
+  slot.activeGroup = g;
+  renderSentences();
+}
+
+function toggleSlotCharMode(sIdx) {
+  const slot = ensureSlotGroups(sentenceSlots[sIdx]);
+  remapClozeGroupsOnModeToggle(slot, !slot.charMode);
+  renderSentences();
+}
+
+function toggleChip(sIdx, tIdx) {
+  const slot = ensureSlotGroups(sentenceSlots[sIdx]);
+  const g = slot.activeGroup || 1;
+  if (slot.clozeGroups[tIdx] === g) delete slot.clozeGroups[tIdx];
+  else slot.clozeGroups[tIdx] = g;
+  renderChipsAndPinyin(sIdx);
+}
+
+function renderSlotChipsHtml(slot, onClickName, idxArg) {
+  ensureSlotGroups(slot);
+  const toks = segmentForSlot(slot.text, slot.charMode);
+  return toks.map((t, ti) => {
+    if (!t.isHz && !t.isWord) return '<span class="chip punct">' + escHtml(t.text) + '</span>';
+    const g = slot.clozeGroups[ti] || 0;
+    const cls = g > 0 ? ' clozed g' + g : '';
+    const badge = g > 0 ? '<sup class="gbadge">' + g + '</sup>' : '';
+    const args = idxArg !== null ? idxArg + ',' + ti : String(ti);
+    return '<span class="chip' + cls + '" onclick="' + onClickName + '(' + args + ')">' + escHtml(t.text) + badge + '</span>';
+  }).join('');
+}
+
+function renderBlankBarHtml(slot, groupFn, modeFn, idxArg) {
+  ensureSlotGroups(slot);
+  const prefix = idxArg !== null ? idxArg + ',' : '';
+  const pills = [1, 2, 3, 4].map(g => {
+    const act = slot.activeGroup === g ? ' act-' + g : '';
+    return '<button type="button" class="bpill' + act + '" onclick="' + groupFn + '(' + prefix + g + ')">Blank ' + g + '</button>';
+  }).join('');
+  const modeArg = idxArg !== null ? idxArg : '';
+  const modeLabel = slot.charMode ? 'Chars (1字)' : 'Words';
+  return '<div class="blank-bar"><div class="blank-pills"><span style="font-size:11px;color:var(--muted)">Tap:</span>' + pills + '</div>' +
+    '<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 9px;font-size:11px" onclick="' + modeFn + '(' + modeArg + ')">' + modeLabel + '</button></div>';
+}
+
+function renderSlotPreviewHtml(slot) {
+  if (!slot || !slot.text || !slot.text.trim()) return '';
+  const cg = slot.clozeGroups || {};
+  const hasAny = Object.keys(cg).some(k => cg[k] > 0);
+  if (!hasAny) return '<span style="color:var(--muted);font-style:italic">Tap word(s) above to preview cloze...</span>';
+  const recs = buildSentenceRecords(slot);
+  return recs.map((r, i) => (recs.length > 1 ? '<span style="color:var(--gold);font-size:11px;margin-right:4px">#' + (i + 1) + '</span>' : '') + r.maskedHtml).join('<br>');
+}
+
+function renderSlotPreview(idx) {
+  const el = document.getElementById('preview-' + idx);
+  if (el && sentenceSlots[idx]) el.innerHTML = renderSlotPreviewHtml(sentenceSlots[idx]);
+}
+
+function renderChipsAndPinyin(idx) {
+  const slot = sentenceSlots[idx];
+  const chipsEl = document.getElementById('chips-' + idx);
+  if (chipsEl) chipsEl.innerHTML = renderSlotChipsHtml(slot, 'toggleChip', idx);
+  const pyEl = document.getElementById('py-' + idx);
+  if (pyEl && !slot.pinyinEdited) pyEl.value = slot.pinyin;
+  renderSlotPreview(idx);
+}
+
+function renderSentences() {
+  const container = document.getElementById('sentencesList');
+  container.innerHTML = sentenceSlots.map((slot, idx) => {
+    ensureSlotGroups(slot);
+    const rmBtn = sentenceSlots.length > 1 ? '<button class="btn btn-danger btn-sm" onclick="removeSentenceSlot(' + idx + ')">Delete line</button>' : '<button class="btn btn-ghost btn-sm" onclick="onSentenceInput(' + idx + ', String());renderSentences()">Clear</button>';
+    return '<div class="sent-block">' +
+      '<div class="sent-top"><span>Line ' + (idx + 1) + '</span>' + rmBtn + '</div>' +
+      '<textarea id="ta-' + idx + '" placeholder="Paste Simplified Chinese line..." oninput="onSentenceInput(' + idx + ', this.value)">' + escHtml(slot.text) + '</textarea>' +
+      renderBlankBarHtml(slot, 'setSlotActiveGroup', 'toggleSlotCharMode', idx) +
+      '<div class="chips" id="chips-' + idx + '"></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px">' +
+      '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (slot.splitClozes ? 'checked ' : '') + 'onchange="sentenceSlots[' + idx + '].splitClozes=this.checked;renderSlotPreview(' + idx + ')"> Split clozes (1 line per blank)</label>' +
+      '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (slot.mergeAdjacent !== false ? 'checked ' : '') + 'onchange="sentenceSlots[' + idx + '].mergeAdjacent=this.checked;renderSlotPreview(' + idx + ')"> Merge adjacent in same blank</label>' +
+      '</div>' +
+      '<div id="preview-' + idx + '" style="font-size:14px;padding:6px 9px;border-radius:8px;background:rgba(20,28,23,.85);border:1px dashed rgba(212,175,106,.25);margin-bottom:8px;line-height:1.45"></div>' +
+      '<div class="py-row">' +
+        '<input id="py-' + idx + '" type="text" placeholder="Auto-pinyin (Back only)" value="' + escHtml(slot.pinyin) + '" oninput="sentenceSlots[' + idx + '].pinyin=this.value; sentenceSlots[' + idx + '].pinyinEdited=true">' +
+        '<button class="btn btn-ghost btn-sm" onclick="speakText(sentenceSlots[' + idx + '].text)">🔊</button>' +
+      '</div>' +
+      '<input id="hint-' + idx + '" type="text" placeholder="Line hint / meaning (optional, overrides scene meaning)" value="' + escHtml(slot.hint || '') + '" oninput="sentenceSlots[' + idx + '].hint=this.value;renderSlotPreview(' + idx + ')" style="margin-top:8px">' +
+      '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;margin-top:6px"><input type="checkbox" ' + (slot.frontHint ? 'checked ' : '') + 'onchange="sentenceSlots[' + idx + '].frontHint=this.checked;renderSlotPreview(' + idx + ')"> Show hint inside [ ___ ] on Front</label>' +
+    '</div>';
+  }).join('');
+  sentenceSlots.forEach((_, idx) => renderChipsAndPinyin(idx));
+}
+
+async function runMineOcr() {
+  const src = currentBackImageData || currentImageData;
+  if (!src) { toast('Attach a screenshot first'); return; }
+  const btn = document.getElementById('ocrShotBtn');
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'OCR...'; }
+  try {
+    const txt = await window.runDragonOcr(src, st => { if (btn) btn.textContent = st; });
+    const lines = txt.split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) { toast('No Chinese text found'); return; }
+    let li = 0;
+    for (let i = 0; i < sentenceSlots.length && li < lines.length; i++) {
+      if (!sentenceSlots[i].text.trim()) { onSentenceInput(i, lines[li++]); }
+    }
+    while (li < lines.length && sentenceSlots.length < 4) {
+      addSentenceSlot(lines[li++]);
+    }
+    renderSentences();
+    toast('OCR added ' + Math.min(lines.length, 4) + ' line(s)!');
+  } catch (e) {
+    toast('OCR error: ' + (e && e.message ? e.message : e));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+}
+
+function speakText(text) {
+  if (!text || !text.trim()) return;
+  if (window.AndroidBridge && window.AndroidBridge.speak) {
+    window.AndroidBridge.speak(text);
+  } else if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    speechSynthesis.speak(u);
+  }
+}
+
+function handleImagePick(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 960;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const sc = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * sc);
+        h = Math.round(h * sc);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      currentImageData = canvas.toDataURL('image/jpeg', 0.78);
+      currentBackImageData = '';
+      window._shotHistory = [];
+      window._shotLastSrc = '';
+      updateImagePreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateImagePreview() {
+  const prev = document.getElementById('imgPreview');
+  const empty = document.getElementById('imgEmpty');
+  const clr = document.getElementById('imgClearRow');
+  const info = document.getElementById('imgInfo');
+  if (currentImageData) {
+    prev.src = currentImageData;
+    prev.style.display = 'block';
+    empty.style.display = 'none';
+    clr.style.display = 'flex';
+    const kb = Math.round((currentImageData.length * 0.75) / 1024);
+    info.textContent = '~' + kb + ' KB JPEG';
+  } else {
+    prev.style.display = 'none';
+    empty.style.display = 'block';
+    clr.style.display = 'none';
+    info.textContent = 'Auto-compressed';
+  }
+}
+
+function clearImage() {
+  currentImageData = '';
+  currentBackImageData = '';
+  window._shotHistory = [];
+  window._shotLastSrc = '';
+  document.getElementById('imgInput').value = '';
+  updateImagePreview();
+}
+
+function buildOneClozeRecord(toks, slot, clozeGroupMap, forceC1) {
+  const merge = slot.mergeAdjacent !== false;
+  let ankiCloze = '', maskedHtml = '', revealHtml = '', widgetTeaser = '';
+  const targetChunks = [];
+  const clozedSylSet = new Set();
+  let sylCursor = 0;
+  for (let j = 0; j < toks.length; j++) {
+    const hzLen = Array.from(toks[j].text).filter(isHanzi).length;
+    if ((clozeGroupMap.get(j) || 0) > 0) {
+      for (let k = 0; k < hzLen; k++) clozedSylSet.add(sylCursor + k);
+    }
+    sylCursor += hzLen;
+  }
+  const pyWords = (slot.pinyin || '').trim().split(/\s+/).filter(Boolean);
+  const useSylSet = pyWords.length === sylCursor ? clozedSylSet : null;
+  const hintStr = (slot.hint || '').trim();
+  const useFrontHint = !!(slot.frontHint && hintStr);
+  const safeFrontHint = hintStr.replace(/::/g, ':').replace(/}}/g, ')');
+  for (let i = 0; i < toks.length; i++) {
+    const g = clozeGroupMap.get(i) || 0;
+    if (g > 0) {
+      let chunk = toks[i].text;
+      if (merge) {
+        while (i + 1 < toks.length && clozeGroupMap.get(i + 1) === g) {
+          i++;
+          chunk += toks[i].text;
+        }
+      }
+      targetChunks.push(chunk);
+      const cNum = forceC1 ? 1 : g;
+      ankiCloze += '{{c' + cNum + '::' + chunk + (useFrontHint ? '::' + safeFrontHint : '') + '}}';
+      const blankLabel = useFrontHint ? ('[ ' + escHtml(hintStr) + ' ]') : '[ ___ ]';
+      maskedHtml += '<span class="blank">' + blankLabel + '</span>';
+      revealHtml += '<span style="color:#e2c685;text-decoration:underline">' + escHtml(chunk) + '</span>';
+      widgetTeaser += ' ' + (useFrontHint ? '[' + hintStr + ']' : '[ ___ ]') + ' ';
+    } else {
+      const txt = toks[i].text;
+      ankiCloze += txt;
+      maskedHtml += escHtml(txt);
+      revealHtml += escHtml(txt);
+      widgetTeaser += txt;
+    }
+  }
+  const uniqChunks = [];
+  targetChunks.forEach(ch => { if (ch && !uniqChunks.includes(ch)) uniqChunks.push(ch); });
+  const targetWord = uniqChunks.join(' ');
+  let targetPy = '';
+  if (useSylSet && clozedSylSet.size > 0 && uniqChunks.length === targetChunks.length) {
+    targetPy = Array.from(clozedSylSet).sort((a, b) => a - b).map(idx => pyWords[idx]).join(' ');
+  } else if (targetWord) {
+    targetPy = autoPinyin(targetWord);
+  }
+  return {
+    plain: slot.text.trim(),
+    hint: hintStr,
+    frontHint: !!slot.frontHint,
+    charMode: !!slot.charMode,
+    pinyin: slot.pinyin.trim(),
+    pinyinHtml: colorPinyinHtml(slot.pinyin.trim(), useSylSet),
+    targetWord: targetWord,
+    targetPinyinHtml: targetPy ? colorPinyinHtml(targetPy, null) : '',
+    ankiCloze: ankiCloze,
+    maskedHtml: maskedHtml,
+    revealHtml: revealHtml,
+    widgetTeaser: widgetTeaser.trim()
+  };
+}
+
+function buildSentenceRecords(slot) {
+  ensureSlotGroups(slot);
+  const toks = segmentForSlot(slot.text.trim(), slot.charMode);
+  const groupMap = new Map();
+  Object.keys(slot.clozeGroups).forEach(k => {
+    const ti = parseInt(k, 10);
+    const g = slot.clozeGroups[k];
+    if (ti >= 0 && ti < toks.length && g > 0) groupMap.set(ti, g);
+  });
+  if (groupMap.size === 0) {
+    const hzIdx = toks.map((t, i) => t.isHz ? i : -1).filter(i => i >= 0);
+    if (hzIdx.length > 0) groupMap.set(hzIdx[hzIdx.length - 1], 1);
+  }
+  if (slot.splitClozes && groupMap.size > 0) {
+    const byGroup = new Map();
+    Array.from(groupMap.entries()).sort((a, b) => a[0] - b[0]).forEach(([ti, g]) => {
+      if (!byGroup.has(g)) byGroup.set(g, []);
+      byGroup.get(g).push(ti);
+    });
+    const gIds = Array.from(byGroup.keys()).sort((a, b) => a - b);
+    if (gIds.length > 1) {
+      return gIds.map(g => {
+        const sub = new Map();
+        byGroup.get(g).forEach(ti => sub.set(ti, g));
+        return buildOneClozeRecord(toks, slot, sub, true);
+      });
+    }
+    const onlyG = gIds[0];
+    const sorted = byGroup.get(onlyG);
+    if (sorted.length > 1) {
+      if (slot.mergeAdjacent === false) {
+        return sorted.map(ti => buildOneClozeRecord(toks, slot, new Map([[ti, onlyG]]), true));
+      }
+      const adjGroups = [];
+      for (const ti of sorted) {
+        const prev = adjGroups[adjGroups.length - 1];
+        if (prev && ti === prev[prev.length - 1] + 1) prev.push(ti);
+        else adjGroups.push([ti]);
+      }
+      return adjGroups.map(arr => {
+        const sub = new Map();
+        arr.forEach(ti => sub.set(ti, onlyG));
+        return buildOneClozeRecord(toks, slot, sub, true);
+      });
+    }
+  }
+  return [buildOneClozeRecord(toks, slot, groupMap)];
+}
+
+function saveSceneCard() {
+  const validSlots = sentenceSlots.filter(s => s.text.trim().length > 0);
+  if (validSlots.length === 0) { toast('Paste at least 1 Chinese sentence'); return; }
+  for (let i = 0; i < validSlots.length; i++) {
+    const cg = validSlots[i].clozeGroups || {};
+    if (!Object.keys(cg).some(k => cg[k] > 0)) {
+      toast('Tap at least 1 word to cloze on Line ' + (i + 1));
+      return;
+    }
+  }
+  const sentences = validSlots.flatMap(buildSentenceRecords);
+  const card = {
+    id: 'dm_' + Date.now(),
+    createdAt: Date.now(),
+    image: currentImageData,
+    exported: false,
+    backImage: (currentBackImageData && currentBackImageData !== currentImageData) ? currentBackImageData : '', 
+    meaning: document.getElementById('meaningInput').value.trim(),
+    hmm: document.getElementById('hmmInput').value.trim(),
+    sentences: sentences
+  };
+  const cards = loadCards();
+  cards.unshift(card);
+  saveCards(cards);
+  recordMinedToday();
+
+  clearImage();
+  sentenceSlots = [];
+  addSentenceSlot('');
+  document.getElementById('meaningInput').value = '';
+  document.getElementById('hmmInput').value = '';
+  refreshUI();
+  toast('Saved scene card! 🐉');
+}
+
+function refreshUI() {
+  const cards = loadCards();
+  const stats = loadStats();
+  const settings = loadSettings();
+  document.getElementById('statPill').textContent = '🐉 ' + stats.streak + 'd • ' + stats.todayCount + '/' + settings.dailyGoal;
+  const newCnt = cards.filter(c => !c.exported).length; document.getElementById('queueCountLbl').textContent = newCnt + ' new / ' + cards.length + ' total';
+  document.getElementById('deckListCount').textContent = cards.length + ' saved';
+
+  const teaserCard = cards.length > 0 ? cards[Math.floor(Math.random() * cards.length)] : null;
+  const teaserLine = teaserCard && teaserCard.sentences.length > 0 ? teaserCard.sentences[0].widgetTeaser : '先别 [ ___ ] ！';
+  if (window.AndroidBridge && window.AndroidBridge.syncWidgetState) {
+    window.AndroidBridge.syncWidgetState(JSON.stringify({
+      streak: stats.streak,
+      todayCount: stats.todayCount,
+      dailyGoal: settings.dailyGoal,
+      queuedCount: cards.filter(c => !c.exported).length,
+      teaserHanzi: teaserLine,
+      teaserCardId: teaserCard ? teaserCard.id : ''
+    }));
+  }
+  renderDeckList();
+  renderReview();
+}
+
+function renderDeckList() {
+  const cards = loadCards();
+  const el = document.getElementById('deckList');
+  if (cards.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px">No scenes mined yet. Capture your first gaming screenshot!</div>';
+    return;
+  }
+  el.innerHTML = cards.map((c, i) => {
+    const imgHtml = c.image ? '<img class="deck-thumb" src="' + c.image + '">' : '<div class="deck-thumb" style="display:flex;align-items:center;justify-content:center">字</div>';
+    const title = c.sentences[0] ? c.sentences[0].plain : 'Scene';
+    return '<div class="deck-item">' + imgHtml +
+      '<div class="deck-meta"><div class="deck-hanzi">' + escHtml(title) + '</div>' +
+      '<div class="deck-sub">' + c.sentences.length + ' line(s) • ' + escHtml(c.meaning || 'No note') + '</div></div>' +
+      '<button class="btn btn-danger btn-sm" onclick="deleteCard(' + i + ')">✕</button></div>';
+  }).join('');
+}
+
+function deleteCard(i) {
+  if (!confirm('Delete this scene card?')) return;
+  const cards = loadCards();
+  cards.splice(i, 1);
+  saveCards(cards);
+  refreshUI();
+  toast('Card deleted');
+}
+
+function editCardImage(cIdx) {
+  const cards = loadCards();
+  const card = cards[cIdx];
+  if (!card || !card.image) { toast('No image on this card'); return; }
+  window._editingCardImgIdx = cIdx;
+  currentImageData = card.image;
+  currentBackImageData = card.backImage || card.image;
+  window._shotHistory = [];
+  window._shotLastSrc = '';
+  document.getElementById('editShot').click();
+}
+
+function inferClozeGroups(plain, ankiCloze, charMode) {
+  const toks = segmentForSlot(plain || '', !!charMode);
+  const cg = {};
+  const src = ankiCloze || '';
+  const spans = [];
+  const re = /\{\{c(\d+)::([\s\S]*?)\}\}/g;
+  let last = 0, pos = 0, m;
+  while ((m = re.exec(src)) !== null) {
+    pos += Array.from(src.slice(last, m.index)).length;
+    const gNum = Math.max(1, Math.min(4, parseInt(m[1], 10) || 1));
+    const inner = m[2].split('::')[0];
+    const len = Array.from(inner).length;
+    spans.push([pos, pos + len, gNum]);
+    pos += len;
+    last = re.lastIndex;
+  }
+  let chOff = 0;
+  toks.forEach((t, ti) => {
+    const tLen = Array.from(t.text).length;
+    const hit = spans.find(sp => chOff >= sp[0] && chOff + tLen <= sp[1]);
+    if ((t.isHz || t.isWord) && hit) cg[ti] = hit[2];
+    chOff += tLen;
+  });
+  return cg;
+}
+
+function setCardsFilter(f) {
+  cardsFilter = f;
+  ['all', 'new', 'exp'].forEach(k => {
+    const map = { all: 'all', new: 'new', exp: 'exported' };
+    const btn = document.getElementById('flt-' + k);
+    if (btn) btn.className = 'btn btn-sm ' + (f === map[k] ? 'btn-gold' : 'btn-ghost');
+  });
+  renderReview();
+}
+
+function toggleCardImg(id) {
+  cardBackShown[id] = !cardBackShown[id];
+  renderReview();
+}
+
+function startEditCardLine(cIdx, sIdx) {
+  const cards = loadCards();
+  const card = cards[cIdx];
+  if (!card || !card.sentences[sIdx]) return;
+  const sent = card.sentences[sIdx];
+  editLineTarget = { cIdx, sIdx, isNew: false };
+  const cm = !!sent.charMode;
+  const cg = inferClozeGroups(sent.plain || '', sent.ankiCloze || '', cm);
+  editLineSlot = {
+    text: sent.plain || '',
+    clozedIdx: [],
+    clozeGroups: cg,
+    activeGroup: 1,
+    charMode: cm,
+    pinyin: sent.pinyin || autoPinyin(sent.plain || ''),
+    pinyinEdited: !!sent.pinyin,
+    splitClozes: false,
+    mergeAdjacent: true,
+    hint: sent.hint || '',
+    frontHint: !!sent.frontHint
+  };
+  renderReview();
+}
+
+function startAddCardLine(cIdx) {
+  const cards = loadCards();
+  const card = cards[cIdx];
+  if (!card) return;
+  editLineTarget = { cIdx, sIdx: card.sentences.length, isNew: true };
+  editLineSlot = { text: '', clozedIdx: [], clozeGroups: {}, activeGroup: 1, charMode: false, pinyin: '', pinyinEdited: false, splitClozes: false, mergeAdjacent: true, hint: '', frontHint: false };
+  renderReview();
+}
+
+function cancelEditCardLine() {
+  editLineTarget = null;
+  editLineSlot = null;
+  renderReview();
+}
+
+function onCardEditInput(val) {
+  if (!editLineSlot) return;
+  editLineSlot.text = val;
+  editLineSlot.clozedIdx = [];
+  editLineSlot.clozeGroups = {};
+  if (!editLineSlot.pinyinEdited) editLineSlot.pinyin = autoPinyin(val);
+  renderCardEditChips();
+}
+
+function setCardEditActiveGroup(g) {
+  if (!editLineSlot) return;
+  editLineSlot.activeGroup = g;
+  renderReview();
+}
+
+function toggleCardEditCharMode() {
+  if (!editLineSlot) return;
+  remapClozeGroupsOnModeToggle(editLineSlot, !editLineSlot.charMode);
+  renderReview();
+}
+
+function toggleCardEditChip(ti) {
+  if (!editLineSlot) return;
+  ensureSlotGroups(editLineSlot);
+  const g = editLineSlot.activeGroup || 1;
+  if (editLineSlot.clozeGroups[ti] === g) delete editLineSlot.clozeGroups[ti];
+  else editLineSlot.clozeGroups[ti] = g;
+  renderCardEditChips();
+}
+
+function renderCardEditPreview() {
+  const el = document.getElementById('cardEditPreview');
+  if (el && editLineSlot) el.innerHTML = renderSlotPreviewHtml(editLineSlot);
+}
+
+function renderCardEditChips() {
+  if (!editLineSlot) return;
+  const el = document.getElementById('cardEditChips');
+  if (el) el.innerHTML = renderSlotChipsHtml(editLineSlot, 'toggleCardEditChip', null);
+  const py = document.getElementById('cardEditPy');
+  if (py && !editLineSlot.pinyinEdited) py.value = editLineSlot.pinyin;
+  renderCardEditPreview();
+}
+
+function saveEditCardLine() {
+  if (!editLineTarget || !editLineSlot || !editLineSlot.text.trim()) { toast('Line cannot be empty'); return; }
+  const cg = editLineSlot.clozeGroups || {};
+  if (!Object.keys(cg).some(k => cg[k] > 0)) { toast('Tap at least 1 word to cloze'); return; }
+  const cards = loadCards();
+  const card = cards[editLineTarget.cIdx];
+  if (!card) return;
+  const recs = buildSentenceRecords(editLineSlot);
+  if (editLineTarget.isNew) card.sentences.push(...recs);
+  else card.sentences.splice(editLineTarget.sIdx, 1, ...recs);
+  card.exported = false;
+  saveCards(cards);
+  const msg = editLineTarget.isNew ? 'Line added!' : 'Line updated!';
+  editLineTarget = null;
+  editLineSlot = null;
+  refreshUI();
+  toast(msg);
+}
+
+function startEditCardInfo(cIdx) { editInfoCardIdx = cIdx; renderReview(); }
+function cancelEditCardInfo() { editInfoCardIdx = -1; renderReview(); }
+function saveEditCardInfo(cIdx) {
+  const cards = loadCards();
+  const card = cards[cIdx];
+  if (!card) return;
+  card.meaning = document.getElementById('editMeaning_' + cIdx).value.trim();
+  card.hmm = document.getElementById('editHmm_' + cIdx).value.trim();
+  card.exported = false;
+  saveCards(cards);
+  editInfoCardIdx = -1;
+  refreshUI();
+  toast('Card info updated!');
+}
+
+function deleteCardLine(cIdx, sIdx) {
+  const cards = loadCards();
+  const card = cards[cIdx];
+  if (!card || card.sentences.length <= 1) return;
+  card.sentences.splice(sIdx, 1);
+  card.exported = false;
+  if (editLineTarget && editLineTarget.cIdx === cIdx) { editLineTarget = null; editLineSlot = null; }
+  saveCards(cards);
+  refreshUI();
+  toast('Line deleted');
+}
+
+function renderReview(cardIdOverride) {
+  const cards = loadCards();
+  const box = document.getElementById('reviewCardBox');
+  if (!box) return;
+  const newCount = cards.filter(c => !c.exported).length;
+  const expCount = cards.length - newCount;
+  const fltAll = document.getElementById('flt-all');
+  const fltNew = document.getElementById('flt-new');
+  const fltExp = document.getElementById('flt-exp');
+  if (fltAll) fltAll.textContent = 'All (' + cards.length + ')';
+  if (fltNew) fltNew.textContent = 'New (' + newCount + ')';
+  if (fltExp) fltExp.textContent = 'Exported (' + expCount + ')';
+
+  if (cards.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:26px">No mined cards yet. Tap <b>Mine</b> below to add your first scene!</div>';
+    return;
+  }
+
+  const q = (document.getElementById('cardsSearch') ? document.getElementById('cardsSearch').value : '').trim().toLowerCase();
+  const filtered = cards.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+    if (cardsFilter === 'new' && c.exported) return false;
+    if (cardsFilter === 'exported' && !c.exported) return false;
+    if (cardIdOverride && c.id === cardIdOverride) return true;
+    if (!q) return true;
+    const hay = ((c.meaning || '') + ' ' + (c.hmm || '') + ' ' + c.sentences.map(s => s.plain + ' ' + s.pinyin + ' ' + (s.hint || '')).join(' ')).toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:22px">No matching cards.</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(({ c, idx }) => {
+    const showBack = !!cardBackShown[c.id];
+    const imgSrc = (showBack && c.backImage) ? c.backImage : c.image;
+    const badge = c.exported
+      ? '<span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(52,211,153,.14);color:#6ee7b7">EXPORTED ✓</span>'
+      : '<span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(212,175,106,.22);color:#f0cf88">NEW</span>';
+    const imgToggle = c.backImage ? '<div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-align:center">' + (showBack ? 'Showing unblurred Back (tap image for Front)' : 'Showing Front (tap image for unblurred Back)') + '</div>' : '';
+    const imgHtml = imgSrc ? '<img class="review-img" style="cursor:pointer;margin-bottom:6px" data-cid="' + escHtml(c.id) + '" onclick="toggleCardImg(this.dataset.cid)" src="' + imgSrc + '">' + imgToggle : '';
+
+    const linesHtml = c.sentences.map((s, sIdx) => {
+      if (editLineTarget && editLineTarget.cIdx === idx && editLineTarget.sIdx === sIdx && editLineSlot) {
+        return '<div style="padding:10px;border:1px solid var(--gold);border-radius:10px;margin:8px 0;background:rgba(11,17,14,.7)">' +
+          '<textarea id="cardEditTa" oninput="onCardEditInput(this.value)">' + escHtml(editLineSlot.text) + '</textarea>' +
+          renderBlankBarHtml(editLineSlot, 'setCardEditActiveGroup', 'toggleCardEditCharMode', null) + '<div class="chips" id="cardEditChips"></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px">' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (editLineSlot.splitClozes ? 'checked ' : '') + 'onchange="editLineSlot.splitClozes=this.checked;renderCardEditPreview()"> Split clozes (1 line per blank)</label>' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (editLineSlot.mergeAdjacent !== false ? 'checked ' : '') + 'onchange="editLineSlot.mergeAdjacent=this.checked;renderCardEditPreview()"> Merge adjacent chips = 1 blank</label>' +
+          '</div>' +
+          '<div id="cardEditPreview" style="font-size:14px;padding:6px 9px;border-radius:8px;background:rgba(20,28,23,.85);border:1px dashed rgba(212,175,106,.25);margin-bottom:8px;line-height:1.45"></div>' +
+          '<input id="cardEditPy" type="text" placeholder="Pinyin" value="' + escHtml(editLineSlot.pinyin) + '" oninput="editLineSlot.pinyin=this.value;editLineSlot.pinyinEdited=true" style="margin-bottom:8px">' +
+          '<input id="cardEditHint" type="text" placeholder="Line hint / meaning (optional)" value="' + escHtml(editLineSlot.hint || '') + '" oninput="editLineSlot.hint=this.value;renderCardEditPreview()" style="margin-bottom:8px">' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;margin-bottom:8px"><input type="checkbox" ' + (editLineSlot.frontHint ? 'checked ' : '') + 'onchange="editLineSlot.frontHint=this.checked;renderCardEditPreview()"> Show hint inside [ ___ ] on Front</label>' +
+          '<div class="row-gap">' +
+            '<button class="btn btn-ghost btn-sm" style="flex:1" onclick="cancelEditCardLine()">Cancel</button>' +
+            '<button class="btn btn-gold btn-sm" style="flex:1" onclick="saveEditCardLine()">Save line</button>' +
+          '</div>' +
+        '</div>';
+      }
+      return '<div style="padding:8px 0;border-top:1px solid rgba(212,175,106,.16)">' +
+        '<div style="font-size:18px;font-weight:700;line-height:1.4">' + s.maskedHtml + '</div>' +
+        (s.targetWord ? '<div style="font-size:13px;font-weight:800;color:#e2c685;margin-top:2px">🎯 ' + escHtml(s.targetWord) + (s.targetPinyinHtml ? ' · <span style="font-weight:700">' + s.targetPinyinHtml + '</span>' : '') + '</div>' : '') + '<div style="font-size:16px;color:#d6ded8;margin-top:2px">' + s.revealHtml + '</div>' +
+        '<div style="font-size:13px;margin-top:2px">' + s.pinyinHtml + '</div>' +
+        (s.hint ? '<div style="font-size:13px;color:#d6ded8;margin-top:3px">💡 ' + escHtml(s.hint) + '</div>' : '') +
+        '<div class="row-gap" style="margin-top:6px">' +
+          '<button class="btn btn-ghost btn-sm" onclick="speakText(' + JSON.stringify(s.plain) + ')">🔊</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="startEditCardLine(' + idx + ',' + sIdx + ')">Edit line</button>' +
+          (c.sentences.length > 1 ? '<button class="btn btn-danger btn-sm" onclick="deleteCardLine(' + idx + ',' + sIdx + ')">Delete line</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('') + ((editLineTarget && editLineTarget.cIdx === idx && editLineTarget.isNew && editLineSlot) ? (
+      '<div style="padding:10px;border:1px solid var(--gold);border-radius:10px;margin:8px 0;background:rgba(11,17,14,.7)">' +
+        '<textarea id="cardEditTa" placeholder="New Chinese line..." oninput="onCardEditInput(this.value)">' + escHtml(editLineSlot.text) + '</textarea>' +
+        renderBlankBarHtml(editLineSlot, 'setCardEditActiveGroup', 'toggleCardEditCharMode', null) + '<div class="chips" id="cardEditChips"></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px">' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (editLineSlot.splitClozes ? 'checked ' : '') + 'onchange="editLineSlot.splitClozes=this.checked;renderCardEditPreview()"> Split clozes (1 line per blank)</label>' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer"><input type="checkbox" ' + (editLineSlot.mergeAdjacent !== false ? 'checked ' : '') + 'onchange="editLineSlot.mergeAdjacent=this.checked;renderCardEditPreview()"> Merge adjacent chips = 1 blank</label>' +
+        '</div>' +
+        '<div id="cardEditPreview" style="font-size:14px;padding:6px 9px;border-radius:8px;background:rgba(20,28,23,.85);border:1px dashed rgba(212,175,106,.25);margin-bottom:8px;line-height:1.45"></div>' +
+        '<input id="cardEditPy" type="text" placeholder="Pinyin" value="' + escHtml(editLineSlot.pinyin) + '" oninput="editLineSlot.pinyin=this.value;editLineSlot.pinyinEdited=true" style="margin-bottom:8px">' +
+        '<input id="cardEditHint" type="text" placeholder="Line hint / meaning (optional)" value="' + escHtml(editLineSlot.hint || '') + '" oninput="editLineSlot.hint=this.value;renderCardEditPreview()" style="margin-bottom:8px">' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;margin-bottom:8px"><input type="checkbox" ' + (editLineSlot.frontHint ? 'checked ' : '') + 'onchange="editLineSlot.frontHint=this.checked;renderCardEditPreview()"> Show hint inside [ ___ ] on Front</label>' +
+        '<div class="row-gap">' +
+          '<button class="btn btn-ghost btn-sm" style="flex:1" onclick="cancelEditCardLine()">Cancel</button>' +
+          '<button class="btn btn-gold btn-sm" style="flex:1" onclick="saveEditCardLine()">Add line</button>' +
+        '</div>' +
+      '</div>'
+    ) : '');
+
+    let infoHtml = '';
+    if (editInfoCardIdx === idx) {
+      infoHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(212,175,106,.2)">' +
+        '<input id="editMeaning_' + idx + '" type="text" placeholder="Meaning / context" value="' + escHtml(c.meaning || '') + '" style="margin-bottom:6px">' +
+        '<input id="editHmm_' + idx + '" type="text" placeholder="HMM cue" value="' + escHtml(c.hmm || '') + '" style="margin-bottom:6px">' +
+        '<div class="row-gap"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="cancelEditCardInfo()">Cancel</button><button class="btn btn-gold btn-sm" style="flex:1" onclick="saveEditCardInfo(' + idx + ')">Save info</button></div>' +
+      '</div>';
+    } else {
+      infoHtml = (c.meaning ? '<div style="font-size:14px;color:#d6ded8;margin-top:6px">💡 ' + escHtml(c.meaning) + '</div>' : '') +
+        (c.hmm ? '<div style="font-size:13px;color:var(--muted);font-style:italic;margin-top:3px">🎬 ' + escHtml(c.hmm) + '</div>' : '');
+    }
+
+    return '<div class="card">' +
+      '<div class="lbl">Scene #' + (cards.length - idx) + ' <span>' + badge + '</span></div>' +
+      imgHtml + linesHtml + infoHtml +
+      '<div class="row-gap" style="margin-top:10px;justify-content:flex-end">' +
+        '<button class="btn btn-ghost btn-sm" onclick="editCardImage(' + idx + ')">Edit img</button><button class="btn btn-ghost btn-sm" onclick="startAddCardLine(' + idx + ')">+ Add line</button><button class="btn btn-ghost btn-sm" onclick="startEditCardInfo(' + idx + ')">Edit info</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteCard(' + idx + ')">Delete card</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  if (editLineTarget && editLineSlot) renderCardEditChips();
+}
+
+function clearExportedCards() {
+  const cards = loadCards();
+  const expCount = cards.filter(c => c.exported).length;
+  if (expCount === 0) { toast('No exported cards to clear'); return; }
+  if (!confirm('Remove ' + expCount + ' exported card(s) from DragonMine?')) return;
+  saveCards(cards.filter(c => !c.exported));
+  refreshUI();
+  toast('Cleared ' + expCount + ' exported card(s)');
+}
+
+function exportBackupJson() {
+  const cards = loadCards();
+  if (cards.length === 0) { toast('No cards to backup'); return; }
+  const json = JSON.stringify({ version: 1, exportedAt: Date.now(), cards: cards });
+  const blob = new Blob([json], { type: 'application/json' });
+  const fname = 'dragonmine-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  if (navigator.share && navigator.canShare) {
+    try {
+      const f = new File([blob], fname, { type: 'application/json' });
+      if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'DragonMine Backup' }).catch(() => {}); return; }
+    } catch (e) {}
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast('Backup downloaded (' + cards.length + ' cards)');
+}
+
+function importBackupJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const incoming = Array.isArray(data) ? data : (Array.isArray(data.cards) ? data.cards : []);
+      if (!incoming.length) { toast('No cards in backup file'); return; }
+      const cur = loadCards();
+      const seen = new Set(cur.map(c => c.id));
+      let added = 0;
+      incoming.forEach(c => {
+        if (c && c.id && Array.isArray(c.sentences) && !seen.has(c.id)) {
+          cur.push(c); seen.add(c.id); added++;
+        }
+      });
+      saveCards(cur);
+      refreshUI();
+      toast('Imported ' + added + ' new card(s)');
+    } catch (err) {
+      toast('Invalid backup file');
+    } finally {
+      ev.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function markAllNew() {
+  const cards = loadCards();
+  cards.forEach(c => c.exported = false);
+  saveCards(cards);
+  refreshUI();
+  toast('All cards marked as New');
+}
+
+function exportToAnki() {
+  const allCards = loadCards();
+  if (allCards.length === 0) { toast('Mine at least 1 card first!'); return; }
+  const newOnly = document.getElementById('exportNewOnlyToggle') && document.getElementById('exportNewOnlyToggle').checked;
+  const cards = newOnly ? allCards.filter(c => !c.exported) : allCards;
+  if (cards.length === 0) { toast('No new cards to export! Tap Mark all as New if needed.'); return; }
+  const payload = {
+    deckName: document.getElementById('deckNameInput').value.trim() || 'DragonMine Chinese',
+    mode: document.getElementById('exportModeSelect').value,
+    includeTts: document.getElementById('ttsToggle').checked,
+    storyContext: !!(document.getElementById('storyContextToggle') && document.getElementById('storyContextToggle').checked),
+    cards: cards
+  };
+  if (window.AndroidBridge && window.AndroidBridge.exportApkg) {
+    const res = window.AndroidBridge.exportApkg(JSON.stringify(payload));
+    if (res.startsWith('OK:')) {
+      const exportedIds = new Set(cards.map(c => c.id));
+      allCards.forEach(c => { if (exportedIds.has(c.id)) c.exported = true; });
+      saveCards(allCards);
+      refreshUI();
+      toast('Exported ' + cards.length + ' scene(s)!');
+    } else toast('Export error: ' + res);
+  } else {
+    toast('Building .apkg...');
+    fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const cd = r.headers.get('Content-Disposition') || '';
+      const m = cd.match(/filename="?([^";]+)"?/i);
+      const fname = m ? m[1] : ('DragonMine_' + Math.floor(Date.now() / 1000) + '.apkg');
+      return r.blob().then(blob => ({ blob, fname }));
+    }).then(({ blob, fname }) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const exportedIds = new Set(cards.map(c => c.id));
+      allCards.forEach(c => { if (exportedIds.has(c.id)) c.exported = true; });
+      saveCards(allCards);
+      refreshUI();
+      toast('Exported ' + cards.length + ' scene(s)!');
+    }).catch(err => toast('Export error: ' + err.message));
+  }
+}
+
+function saveSettings() {
+  const goal = Math.max(1, parseInt(document.getElementById('goalInput').value || '5', 10));
+  const timeStr = document.getElementById('remTimeInput').value || '20:00';
+  const parts = timeStr.split(':');
+  const h = parseInt(parts[0] || '20', 10);
+  const m = parseInt(parts[1] || '0', 10);
+  const en = document.getElementById('remToggle').checked;
+  const s = loadSettings();
+  s.dailyGoal = goal; s.remHour = h; s.remMinute = m; s.remEnabled = en;
+  s.deckName = document.getElementById('deckNameInput').value.trim() || 'DragonMine Chinese';
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  if (window.AndroidBridge && window.AndroidBridge.scheduleReminder) {
+    window.AndroidBridge.scheduleReminder(h, m, en);
+  }
+  refreshUI();
+  toast('Settings & reminder saved!');
+}
+
+function switchTab(tab) {
+  ['mine', 'review', 'export'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'review') renderReview();
+  if (tab === 'export') renderDeckList();
+}
+
+window.onNativeLaunch = function() {
+  if (!window.AndroidBridge || !window.AndroidBridge.consumeLaunchPayload) return;
+  try {
+    const p = JSON.parse(window.AndroidBridge.consumeLaunchPayload());
+    if (p.sharedImage) { currentImageData = p.sharedImage; currentBackImageData = ''; window._shotHistory = []; window._shotLastSrc = ''; updateImagePreview(); }
+    if (p.sharedText) {
+      sentenceSlots = [];
+      addSentenceSlot(p.sharedText);
+    }
+    if (p.tab) switchTab(p.tab);
+    if (p.cardId) renderReview(p.cardId);
+  } catch (e) {}
+};
+
+(function init() {
+  const s = loadSettings();
+  document.getElementById('goalInput').value = s.dailyGoal;
+  document.getElementById('remTimeInput').value = String(s.remHour).padStart(2, '0') + ':' + String(s.remMinute).padStart(2, '0');
+  document.getElementById('remToggle').checked = !!s.remEnabled;
+  document.getElementById('deckNameInput').value = s.deckName;
+  addSentenceSlot('');
+  refreshUI();
+  window.onNativeLaunch();
+})();
+</script>
+<script defer src="ocr/tesseract.min.js"></script>
+<script defer src="ocr-helper.js"></script>
+<script src="shot-editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DragonMine</string>
+    <string name="widget_4x2_name">DragonMine Recall (4x2)</string>
+    <string name="widget_4x1_name">DragonMine Bar (4x1)</string>
+</resources>
