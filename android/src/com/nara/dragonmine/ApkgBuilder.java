@@ -42,7 +42,9 @@ public class ApkgBuilder {
         long nowSec = System.currentTimeMillis() / 1000L;
         long nowMs = System.currentTimeMillis();
 
-        SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(dbFile, null);
+        SQLiteDatabase db = null;
+        try {
+        db = SQLiteDatabase.openOrCreateDatabase(dbFile, null);
         createSchema(db);
         insertCol(db, deckName, nowSec, nowMs);
 
@@ -107,7 +109,7 @@ public class ApkgBuilder {
                         StringBuilder ctxSb = new StringBuilder("<div style='font-size:15px;color:#8fa699;margin-top:8px;line-height:1.45'>");
                         for (int k = 0; k < sentences.length(); k++) {
                             if (k > 0) ctxSb.append("<br>");
-                            if (k == s) ctxSb.append("<span style='color:#e2c685'>▶ [this line]</span>");
+                            if (k == s) ctxSb.append("<span style='color:#e2c685'>&#9654; [this line]</span>");
                             else ctxSb.append(escHtml(sentences.getJSONObject(k).optString("plain", "")));
                         }
                         ctxSb.append("</div>");
@@ -143,8 +145,11 @@ public class ApkgBuilder {
             }
         }
 
-        deleteRecursive(workDir);
         return outApkg;
+        } finally {
+            if (db != null && db.isOpen()) try { db.close(); } catch (Exception ignored) {}
+            deleteRecursive(workDir);
+        }
     }
 
     private static void createSchema(SQLiteDatabase db) {
@@ -163,7 +168,7 @@ public class ApkgBuilder {
     }
 
     private static void insertCol(SQLiteDatabase db, String deckName, long nowSec, long nowMs) throws Exception {
-        String css = "@import url(''); .card { font-family: 'Noto Sans SC', sans-serif; font-size: 22px; text-align: center; color: #f7f2e7; background: #101713; padding: 16px; } " +
+        String css = ".card { font-family: 'Noto Sans SC', sans-serif; font-size: 22px; text-align: center; color: #f7f2e7; background: #101713; padding: 16px; } " +
                      ".cloze { font-weight: bold; color: #e2c685; } " +
                      ".scene-img img { max-width: 100%; border-radius: 12px; margin: 12px auto; border: 1px solid #d4af6a; display: block; } " +
                      ".pinyin { font-size: 19px; margin: 8px 0; } " +
@@ -190,7 +195,7 @@ public class ApkgBuilder {
         cTmpl.put("name", "Cloze");
         cTmpl.put("ord", 0);
         cTmpl.put("qfmt", "<div class='sentence'>{{cloze:Text}}</div><div class='scene-img'>{{Image}}</div>");
-        cTmpl.put("afmt", "<div class='sentence'>{{cloze:Text}}</div><hr id='answer'>{{#TargetWord}}<div class='spotlight'>{{TargetWord}} <a class='pleco' href='plecoapi://x-callback-url/s?q={{text:TargetWord}}'>🔍 Pleco</a></div>{{/TargetWord}}<div class='pinyin'>{{Pinyin}}</div><div id='dm-mean' class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>🎬 {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}");
+        cTmpl.put("afmt", "<div class='sentence'>{{cloze:Text}}</div><hr id='answer'>{{#TargetWord}}<div class='spotlight'>{{TargetWord}} <a class='pleco' href='plecoapi://x-callback-url/s?q={{text:TargetWord}}'>&#x1F50D; Pleco</a></div>{{/TargetWord}}<div class='pinyin'>{{Pinyin}}</div><div id='dm-mean' class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>&#x1F3AC; {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}");
         cTmpl.put("bqfmt", "");
         cTmpl.put("bafmt", "");
         cTmpl.put("did", JSONObject.NULL);
@@ -215,7 +220,7 @@ public class ApkgBuilder {
         dTmpl.put("name", "Rotating Recall");
         dTmpl.put("ord", 0);
         dTmpl.put("qfmt", "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-q' class='sentence'></div><div class='scene-img'>{{Image}}</div><script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=Math.floor(Math.random()*arr.length);sessionStorage.setItem('dm_idx',idx);document.getElementById('dm-q').innerHTML=arr[idx].maskedHtml||arr[idx].plain;}catch(e){}})();</script>");
-        dTmpl.put("afmt", "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-a' class='sentence'></div><div id='dm-spot' class='spotlight'></div><div id='dm-py' class='pinyin'></div><hr id='answer'><div class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>🎬 {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}<script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=parseInt(sessionStorage.getItem('dm_idx')||'0',10)%arr.length;document.getElementById('dm-a').innerHTML=arr[idx].revealHtml||arr[idx].plain;document.getElementById('dm-py').innerHTML=arr[idx].pinyinHtml||arr[idx].pinyin||'';if(arr[idx].hint){document.getElementById('dm-mean').textContent=arr[idx].hint;}var tw=arr[idx].targetWord||'';if(tw){document.getElementById('dm-spot').innerHTML=tw+' <a class=pleco href=plecoapi://x-callback-url/s?q='+encodeURIComponent(tw.split(' ')[0])+'>🔍 Pleco</a>';}}catch(e){}})();</script>");
+        dTmpl.put("afmt", "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-a' class='sentence'></div><div id='dm-spot' class='spotlight'></div><div id='dm-py' class='pinyin'></div><hr id='answer'><div class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>&#x1F3AC; {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}<script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=parseInt(sessionStorage.getItem('dm_idx')||'0',10)%arr.length;document.getElementById('dm-a').innerHTML=arr[idx].revealHtml||arr[idx].plain;document.getElementById('dm-py').innerHTML=arr[idx].pinyinHtml||arr[idx].pinyin||'';if(arr[idx].hint){document.getElementById('dm-mean').textContent=arr[idx].hint;}var tw=arr[idx].targetWord||'';if(tw){document.getElementById('dm-spot').innerHTML=tw+' <a class=pleco href=plecoapi://x-callback-url/s?q='+encodeURIComponent(tw.split(' ')[0])+'>&#x1F50D; Pleco</a>';}}catch(e){}})();</script>");
         dTmpl.put("bqfmt", "");
         dTmpl.put("bafmt", "");
         dTmpl.put("did", JSONObject.NULL);

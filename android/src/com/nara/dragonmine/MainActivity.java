@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         ws.setAllowFileAccess(true);
         ws.setAllowContentAccess(true);
         ws.setAllowFileAccessFromFileURLs(true);
-        ws.setAllowUniversalAccessFromFileURLs(true);
+        ws.setAllowUniversalAccessFromFileURLs(false);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
@@ -131,11 +131,23 @@ public class MainActivity extends Activity {
     }
 
     private String readCompressedDataUrl(Uri uri) {
-        try (InputStream is = getContentResolver().openInputStream(uri)) {
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            Bitmap bmp = BitmapFactory.decodeStream(is, null, opts);
-            if (bmp == null) return "";
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream is1 = getContentResolver().openInputStream(uri)) {
+                BitmapFactory.decodeStream(is1, null, bounds);
+            }
             int maxDim = 960;
+            int sample = 1;
+            int bw = bounds.outWidth, bh = bounds.outHeight;
+            while (bw / sample > maxDim * 2 && bh / sample > maxDim * 2) sample *= 2;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            Bitmap bmp;
+            try (InputStream is2 = getContentResolver().openInputStream(uri)) {
+                bmp = BitmapFactory.decodeStream(is2, null, opts);
+            }
+            if (bmp == null) return "";
             int w = bmp.getWidth();
             int h = bmp.getHeight();
             if (w > maxDim || h > maxDim) {
@@ -177,8 +189,13 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript("(window._closeShotIfOpen && window._closeShotIfOpen()) ? '1' : '0'", new ValueCallback<String>() { @Override public void onReceiveValue(String val) {
+                if (!"1".equals(val == null ? "" : val.replace("\"", ""))) {
+                    if (webView.canGoBack()) webView.goBack();
+                    else MainActivity.super.onBackPressed();
+                }
+            }});
         } else {
             super.onBackPressed();
         }

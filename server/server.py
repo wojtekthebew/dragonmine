@@ -81,7 +81,7 @@ def build_apkg_bytes(payload: dict) -> tuple[bytes, str]:
         )
 
         css = (
-            "@import url(''); .card { font-family: 'Noto Sans SC', sans-serif; font-size: 22px; text-align: center; color: #f7f2e7; background: #101713; padding: 16px; } "
+            ".card { font-family: 'Noto Sans SC', sans-serif; font-size: 22px; text-align: center; color: #f7f2e7; background: #101713; padding: 16px; } "
             ".cloze { font-weight: bold; color: #e2c685; } "
             ".scene-img img { max-width: 100%; border-radius: 12px; margin: 12px auto; border: 1px solid #d4af6a; display: block; } "
             ".pinyin { font-size: 19px; margin: 8px 0; } "
@@ -113,7 +113,7 @@ def build_apkg_bytes(payload: dict) -> tuple[bytes, str]:
                 "name": "Cloze",
                 "ord": 0,
                 "qfmt": "<div class='sentence'>{{cloze:Text}}</div><div class='scene-img'>{{Image}}</div>",
-                "afmt": "<div class='sentence'>{{cloze:Text}}</div><hr id='answer'>{{#TargetWord}}<div class='spotlight'>{{TargetWord}} <a class='pleco' href='plecoapi://x-callback-url/s?q={{text:TargetWord}}'>🔍 Pleco</a></div>{{/TargetWord}}<div class='pinyin'>{{Pinyin}}</div><div class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>🎬 {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}",
+                "afmt": "<div class='sentence'>{{cloze:Text}}</div><hr id='answer'>{{#TargetWord}}<div class='spotlight'>{{TargetWord}} <a class='pleco' href='plecoapi://x-callback-url/s?q={{text:TargetWord}}'>&#x1F50D; Pleco</a></div>{{/TargetWord}}<div class='pinyin'>{{Pinyin}}</div><div class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>&#x1F3AC; {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}",
                 "bqfmt": "",
                 "bafmt": "",
                 "did": None,
@@ -139,7 +139,7 @@ def build_apkg_bytes(payload: dict) -> tuple[bytes, str]:
                 "name": "Rotating Recall",
                 "ord": 0,
                 "qfmt": "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-q' class='sentence'></div><div class='scene-img'>{{Image}}</div><script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=Math.floor(Math.random()*arr.length);sessionStorage.setItem('dm_idx',idx);document.getElementById('dm-q').innerHTML=arr[idx].maskedHtml||arr[idx].plain;}catch(e){}})();</script>",
-                "afmt": "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-a' class='sentence'></div><div id='dm-spot' class='spotlight'></div><div id='dm-py' class='pinyin'></div><hr id='answer'><div id='dm-mean' class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>🎬 {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}<script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=parseInt(sessionStorage.getItem('dm_idx')||'0',10)%arr.length;document.getElementById('dm-a').innerHTML=arr[idx].revealHtml||arr[idx].plain;document.getElementById('dm-py').innerHTML=arr[idx].pinyinHtml||arr[idx].pinyin||'';if(arr[idx].hint){document.getElementById('dm-mean').textContent=arr[idx].hint;}var tw=arr[idx].targetWord||'';if(tw){document.getElementById('dm-spot').innerHTML=tw+' <a class=pleco href=plecoapi://x-callback-url/s?q='+encodeURIComponent(tw.split(' ')[0])+'>🔍 Pleco</a>';}}catch(e){}})();</script>",
+                "afmt": "<div id='dm-raw' style='display:none'>{{SentencesJson}}</div><div id='dm-a' class='sentence'></div><div id='dm-spot' class='spotlight'></div><div id='dm-py' class='pinyin'></div><hr id='answer'><div id='dm-mean' class='meaning'>{{Meaning}}</div>{{#HMM}}<div class='hmm'>&#x1F3AC; {{HMM}}</div>{{/HMM}}<div class='scene-img'>{{BackImage}}</div>{{#TargetWord}}<div class='tts-word'>Word: {{tts zh_CN:TargetWord}}</div>{{/TargetWord}}{{#TTS}}<div class='tts'>Line: {{tts zh_CN:TTS}}</div>{{/TTS}}<script>(function(){try{var arr=JSON.parse(document.getElementById('dm-raw').textContent);var idx=parseInt(sessionStorage.getItem('dm_idx')||'0',10)%arr.length;document.getElementById('dm-a').innerHTML=arr[idx].revealHtml||arr[idx].plain;document.getElementById('dm-py').innerHTML=arr[idx].pinyinHtml||arr[idx].pinyin||'';if(arr[idx].hint){document.getElementById('dm-mean').textContent=arr[idx].hint;}var tw=arr[idx].targetWord||'';if(tw){document.getElementById('dm-spot').innerHTML=tw+' <a class=pleco href=plecoapi://x-callback-url/s?q='+encodeURIComponent(tw.split(' ')[0])+'>&#x1F50D; Pleco</a>';}}catch(e){}})();</script>",
                 "bqfmt": "",
                 "bafmt": "",
                 "did": None,
@@ -234,7 +234,7 @@ def build_apkg_bytes(payload: dict) -> tuple[bytes, str]:
                         ctx_parts = []
                         for k, ks in enumerate(sentences):
                             if k == s_idx:
-                                ctx_parts.append("<span style='color:#e2c685'>▶ [this line]</span>")
+                                ctx_parts.append("<span style='color:#e2c685'>&#9654; [this line]</span>")
                             else:
                                 ctx_parts.append(esc_html(ks.get("plain", "")))
                         cloze_text += "<div style='font-size:15px;color:#8fa699;margin-top:8px;line-height:1.45'>" + "<br>".join(ctx_parts) + "</div>"
@@ -329,7 +329,7 @@ def main():
 
     srv = ThreadingHTTPServer((args.host, args.port), DragonMineHandler)
     lan_ip = get_lan_ip()
-    print(f"DragonMine v1.12 (with offline OCR) server running!")
+    print(f"DragonMine v1.13 (with offline OCR) server running!")
     print(f"  Local:   http://localhost:{args.port}")
     print(f"  iPad/LAN: http://{lan_ip}:{args.port}")
     print("Press Ctrl+C to stop.")

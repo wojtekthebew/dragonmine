@@ -234,11 +234,11 @@ input:focus,textarea:focus{border-color:var(--gold)}
 <section id="shotDialog" role="dialog" aria-modal="true" aria-labelledby="shotTitle" hidden>
   <div class="shot-frame">
     <div class="shot-head"><h2 id="shotTitle">Edit screenshot</h2><button id="shotCancel" class="btn btn-ghost">Cancel</button></div>
-    <div class="shot-tools"><button class="btn btn-ghost" data-tool="crop">Crop</button><button class="btn btn-ghost" data-tool="cover">Cover</button><button class="btn btn-ghost" data-tool="blur">Blur</button><button class="btn btn-ghost" data-tool="draw">Draw</button><button type="button" class="btn btn-ghost" id="shotCoverBtm" title="Cover bottom subtitle strip">Cover btm</button><button type="button" class="btn btn-ghost" id="shotBlurBtm" title="Blur bottom subtitle strip">Blur btm</button></div>
+    <div class="shot-tools"><button class="btn btn-ghost" data-tool="crop">Crop</button><button class="btn btn-ghost" data-tool="cover">Cover</button><button class="btn btn-ghost" data-tool="blur">Blur</button><button class="btn btn-ghost" data-tool="draw">Draw</button></div>
     <div class="shot-stage"><canvas id="shotCanvas" aria-label="Screenshot editing area"></canvas></div>
     <p id="shotHint"></p>
     <label class="shot-brush">Brush size <input type="range" id="shotWidth" min="6" max="44" value="18"></label>
-    <div class="shot-foot"><button class="btn btn-ghost" id="shotUndo">Undo</button><button class="btn btn-ghost" id="shotCrop" hidden>Apply crop</button><button class="btn btn-gold" id="shotUse">Use image</button></div>
+    <div class="shot-foot"><button class="btn btn-ghost" id="shotUndo">Undo</button><button type="button" class="btn btn-ghost" id="shotBtmStrip">Btm strip</button><button class="btn btn-ghost" id="shotCrop" hidden>Apply crop</button><button class="btn btn-gold" id="shotUse">Use image</button></div>
     <div class="shot-note"><div class="shot-note-head"><span>Sticky note (temp)</span><div class="shot-note-acts"><button type="button" class="btn btn-gold btn-sm" id="shotNoteOcr">🔍 OCR</button><button type="button" class="btn btn-ghost btn-sm" id="shotNoteClear">Clear</button><button type="button" class="btn btn-ghost btn-sm" id="shotNoteSend">→ Add to lines</button></div></div><textarea id="shotNote" rows="3" placeholder="Paste Chinese text from Gemini selector here before covering/blurring..."></textarea></div>
   </div>
 </section>
